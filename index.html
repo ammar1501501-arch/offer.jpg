@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>متجر عمار</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:'Cairo',sans-serif;
+    background:linear-gradient(to bottom,#f3e8da,#ffffff);
+}
+
+/* ===== Header ===== */
+header{
+    background:#8b0000;
+    color:white;
+    padding:20px;
+    text-align:center;
+    font-size:26px;
+    font-weight:900;
+    letter-spacing:1px;
+}
+
+/* ===== Banner Image ===== */
+.banner{
+    position:relative;
+    width:100%;
+    max-height:500px;
+    overflow:hidden;
+}
+
+.banner img{
+    width:100%;
+    display:block;
+}
+
+/* طبقة ظل خفيفة */
+.banner::after{
+    content:"";
+    position:absolute;
+    top:0;left:0;
+    width:100%;height:100%;
+    background:rgba(0,0,0,0.15);
+}
+
+/* ===== Container ===== */
+.container{
+    width:95%;
+    max-width:1200px;
+    margin:auto;
+    padding:50px 0;
+}
+
+/* ===== Products ===== */
+.products{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:35px;
+}
+
+.card{
+    background:white;
+    padding:30px;
+    border-radius:25px;
+    text-align:center;
+    box-shadow:0 15px 35px rgba(0,0,0,0.12);
+    transition:0.3s;
+    position:relative;
+}
+
+.card:hover{
+    transform:translateY(-12px);
+}
+
+.badge{
+    position:absolute;
+    top:15px;
+    left:15px;
+    background:#8b0000;
+    color:white;
+    padding:5px 15px;
+    border-radius:20px;
+    font-size:14px;
+}
+
+.card h2{
+    margin:15px 0;
+    font-size:24px;
+}
+
+.price{
+    font-size:26px;
+    font-weight:900;
+    color:#8b0000;
+    margin:15px 0;
+}
+
+.qty{
+    margin:10px 0;
+}
+
+.qty button{
+    padding:6px 14px;
+    font-size:18px;
+    border-radius:8px;
+}
+
+button{
+    background:#8b0000;
+    color:white;
+    border:none;
+    padding:12px 30px;
+    border-radius:30px;
+    cursor:pointer;
+    font-weight:700;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#a00000;
+}
+
+/* ===== Cart ===== */
+.cart{
+    background:white;
+    padding:30px;
+    margin-top:60px;
+    border-radius:25px;
+    box-shadow:0 15px 35px rgba(0,0,0,0.12);
+}
+
+.cart-item{
+    display:flex;
+    justify-content:space-between;
+    margin:10px 0;
+}
+
+.total{
+    font-size:24px;
+    font-weight:900;
+    color:#8b0000;
+    margin-top:20px;
+}
+
+.whatsapp{
+    margin-top:20px;
+    display:block;
+    text-align:center;
+    background:#25D366;
+    color:white;
+    padding:14px;
+    border-radius:30px;
+    text-decoration:none;
+    font-weight:700;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+متجر عمار الرسمي
+</header>
+
+<!-- صورة العرض -->
+<div class="banner">
+    <img src="offer.jpg" alt="عرض متجر عمار">
+</div>
+
+<div class="container">
+
+<div class="products">
+
+<div class="card">
+<div class="badge">الأكثر مبيعًا</div>
+<h2>سدر طبيعي فاخر</h2>
+<div class="price">39 ريال</div>
+<div class="qty">
+<button onclick="changeQty('sidr',-1)">-</button>
+<span id="sidr-qty">1</span>
+<button onclick="changeQty('sidr',1)">+</button>
+</div>
+<button onclick="addToCart('سدر',39,'sidr')">أضف للسلة</button>
+</div>
+
+<div class="card">
+<h2>حناء نقية 100%</h2>
+<div class="price">39 ريال</div>
+<div class="qty">
+<button onclick="changeQty('henna',-1)">-</button>
+<span id="henna-qty">1</span>
+<button onclick="changeQty('henna',1)">+</button>
+</div>
+<button onclick="addToCart('حناء',39,'henna')">أضف للسلة</button>
+</div>
+
+<div class="card">
+<h2>مشاط أصلي</h2>
+<div class="price">39 ريال</div>
+<div class="qty">
+<button onclick="changeQty('mashat',-1)">-</button>
+<span id="mashat-qty">1</span>
+<button onclick="changeQty('mashat',1)">+</button>
+</div>
+<button onclick="addToCart('مشاط',39,'mashat')">أضف للسلة</button>
+</div>
+
+</div>
+
+<div class="cart">
+<h3>🛒 سلة المشتريات</h3>
+<div id="cart-items"></div>
+<div class="total">المجموع: <span id="total">0</span> ريال</div>
+<a id="whatsapp-link" class="whatsapp" target="_blank">
+إتمام الطلب عبر واتساب
+</a>
+</div>
+
+</div>
+
+<script>
+let cart=[];
+let total=0;
+
+function changeQty(id,change){
+let el=document.getElementById(id+"-qty");
+let qty=parseInt(el.textContent);
+qty+=change;
+if(qty<1) qty=1;
+el.textContent=qty;
+}
+
+function addToCart(name,price,id){
+let qty=parseInt(document.getElementById(id+"-qty").textContent);
+cart.push({name,price,qty});
+renderCart();
+}
+
+function renderCart(){
+let container=document.getElementById("cart-items");
+container.innerHTML="";
+total=0;
+
+cart.forEach((item,index)=>{
+total+=item.price*item.qty;
+container.innerHTML+=`
+<div class="cart-item">
+${item.name} × ${item.qty}
+<button onclick="removeItem(${index})">حذف</button>
+</div>`;
+});
+
+document.getElementById("total").textContent=total;
+
+let message="طلب جديد:%0A";
+cart.forEach(item=>{
+message+=item.name+" × "+item.qty+"%0A";
+});
+message+="المجموع: "+total+" ريال";
+
+document.getElementById("whatsapp-link").href=
+"https://wa.me/9665XXXXXXXX?text="+message;
+}
+
+function removeItem(index){
+cart.splice(index,1);
+renderCart();
+}
+</script>
+
+</body>
+</html>
